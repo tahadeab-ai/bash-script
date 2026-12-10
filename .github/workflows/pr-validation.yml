@@ -1,0 +1,31 @@
+name: Bash syntax checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONNOUSERSITE: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Parse each shell script without executing it
+        shell: bash
+        run: |
+          mapfile -d '' scripts < <(git ls-files -z -- '*.sh')
+          test "${#scripts[@]}" -gt 0
+          for script in "${scripts[@]}"; do
+            bash --noprofile --norc -n -- "$script"
+          done
+          printf 'Bash syntax passed for %s scripts\n' "${#scripts[@]}"
