@@ -1,5 +1,10 @@
 # 🤖 AI Bash Toolbox
 
+[Repository license: MIT](LICENSE)
+[![Bash syntax checks](https://github.com/tahadeab-ai/bash-script/actions/workflows/pr-validation.yml/badge.svg)](https://github.com/tahadeab-ai/bash-script/actions/workflows/pr-validation.yml)
+
+[Bash](01_setup/env_setup.sh)
+
 مكتبة شاملة واحترافية من سكربتات Bash الموجهة لمهندسي وباحثي الذكاء الاصطناعي (AI / Machine Learning Engineers).  
 توفر الأدوات الأساسية لإعداد المشاريع، إدارة البيانات، تتبع وتدريب النماذج على عدة GPUs، المراقبة اللحظية، الصيانة، وحاويات Docker.
 
