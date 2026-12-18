@@ -9,7 +9,12 @@ set -euo pipefail
 IFS=$'\n\t'
 
 # حمّل المتغيرات من .env إن وجد
-[ -f .env ] && export $(grep -v '^#' .env | xargs)
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
 
 case "$1" in
     openai)
