@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # log_analyzer.sh
 # الغرض: استخراج إحصائيات من سجلات التدريب
 # الاستخدام: ./log_analyzer.sh logs/train.log
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 LOG_FILE=${1:-"logs/train.log"}
 

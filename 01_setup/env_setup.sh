@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # env_setup.sh
 # الغرض: إعداد بيئة Conda/Python كاملة لمشروع ذكاء اصطناعي
 # الاستخدام: ./env_setup.sh [project_name] [python_version]
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 PROJECT_NAME=${1:-"ai_env"}
 PYTHON_VERSION=${2:-"3.10"}

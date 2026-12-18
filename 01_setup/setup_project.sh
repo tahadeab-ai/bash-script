@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # setup_project.sh
 # الغرض: إنشاء هيكل مشروع ذكاء اصطناعي كامل في ثوانٍ
 # الاستخدام: ./setup_project.sh my_project_name
 # ============================================================
 
-set -e  # أوقف عند أي خطأ
+set -euo pipefail
+IFS=$'\n\t'
 
 PROJECT_NAME=${1:-"my_ai_project"}
 BASE_DIR="$HOME/projects/$PROJECT_NAME"

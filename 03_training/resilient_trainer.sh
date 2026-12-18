@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # resilient_trainer.sh
 # الغرض: تشغيل التدريب مع إعادة المحاولة التلقائية عند الفشل
 # الاستخدام: ./resilient_trainer.sh [max_retries]
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 MAX_RETRIES=${1:-3}
 RETRY=0

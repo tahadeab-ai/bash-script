@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # backup_results.sh
 # الغرض: نسخ احتياطي محلي ومزامنة مع خادم بعيد أو S3
 # الاستخدام: ./backup_results.sh [destination]
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 SOURCE_DIR=${SOURCE_DIR:-"./output"}
 LOCAL_BACKUP_DIR=${LOCAL_BACKUP_DIR:-"./backups"}

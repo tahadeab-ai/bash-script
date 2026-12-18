@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # docker_manager.sh
 # الغرض: بناء وتشغيل حاويات Docker لتدريب الذكاء الاصطناعي
 # الاستخدام: ./docker_manager.sh [build|run|shell|clean]
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 IMAGE_NAME=${IMAGE_NAME:-"my_ai_trainer"}
 IMAGE_TAG=${IMAGE_TAG:-"latest"}

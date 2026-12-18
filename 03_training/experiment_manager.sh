@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # experiment_manager.sh
 # الغرض: إدارة تجارب Hyperparameter من ملف CSV
@@ -6,7 +6,8 @@
 # الملف: lr,batch_size,epochs (سطر لكل تجربة)
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 EXPERIMENTS_FILE=${1:-"experiments.csv"}
 NUM_GPUS=$(nvidia-smi -L 2>/dev/null | wc -l)
