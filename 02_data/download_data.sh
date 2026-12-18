@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # download_data.sh
 # الغرض: تحميل مجموعات البيانات من مصادر مختلفة مع استكمال التحميل
 # الاستخدام: ./download_data.sh [dataset_name] [url]
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 DATA_DIR="${DATA_DIR:-./data/raw}"
 DATASET_NAME=${1:-"dataset"}

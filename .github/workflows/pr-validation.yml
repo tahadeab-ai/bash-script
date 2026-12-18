@@ -29,3 +29,9 @@ jobs:
             bash --noprofile --norc -n -- "$script"
           done
           printf 'Bash syntax passed for %s scripts\n' "${#scripts[@]}"
+      - name: Run shellcheck on all shell scripts
+        shell: bash
+        run: |
+          mapfile -d '' scripts < <(git ls-files -z -- '*.sh')
+          test "${#scripts[@]}" -gt 0
+          shellcheck -S warning -- "${scripts[@]}"

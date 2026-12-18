@@ -1,14 +1,20 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # api_test.sh
 # الغرض: اختبار APIs (OpenAI, HuggingFace, خادم محلي)
 # الاستخدام: ./api_test.sh [openai|huggingface|local|health|download]
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
 # حمّل المتغيرات من .env إن وجد
-[ -f .env ] && export $(grep -v '^#' .env | xargs)
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
 
 case "$1" in
     openai)

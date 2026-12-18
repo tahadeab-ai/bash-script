@@ -1,30 +1,82 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # cleanup_checkpoints.sh
 # الغرض: الاحتفاظ بأفضل أو أحدث N نماذج، وحذف الباقي
-# الاستخدام: ./cleanup_checkpoints.sh [num_to_keep] [mode]
+# الاستخدام: ./cleanup_checkpoints.sh [--execute|--force|--dry-run] [num_to_keep] [mode]
 # mode: "latest" (افتراضي) أو "best" (حسب الدقة)
+# ملاحظة: الوضع الافتراضي هو --dry-run (معاينة فقط دون حذف فعلي)
 # ============================================================
 
-set -e
+set -euo pipefail
+IFS=$'\n\t'
 
-KEEP=${1:-5}
-MODE=${2:-"latest"}
+DRY_RUN=true
+POSITIONAL=()
+
+for arg in "$@"; do
+    case "$arg" in
+        --execute|--force)
+            DRY_RUN=false
+            ;;
+        --dry-run)
+            DRY_RUN=true
+            ;;
+        -h|--help)
+            echo "الاستخدام: $0 [--execute|--force|--dry-run] [num_to_keep] [mode]"
+            exit 0
+            ;;
+        *)
+            POSITIONAL+=("$arg")
+            ;;
+    esac
+done
+
+KEEP=${POSITIONAL[0]:-5}
+MODE=${POSITIONAL[1]:-"latest"}
 CKPT_DIR=${CKPT_DIR:-"./checkpoints"}
+
+if [ -z "${CKPT_DIR}" ]; then
+    echo "❌ مسار المجلد CKPT_DIR فارغ."
+    exit 1
+fi
+
+if [ "$CKPT_DIR" = "/" ] || [ "$CKPT_DIR" = "${HOME:-}" ]; then
+    echo "❌ مسار غير آمن: $CKPT_DIR"
+    exit 1
+fi
 
 if [ ! -d "$CKPT_DIR" ]; then
     echo "❌ المجلد غير موجود: $CKPT_DIR"
     exit 1
 fi
 
-cd "$CKPT_DIR"
+RESOLVED_DIR=$(cd -P -- "$CKPT_DIR" && pwd)
+RESOLVED_HOME=""
+if [ -n "${HOME:-}" ] && [ -d "${HOME}" ]; then
+    RESOLVED_HOME=$(cd -P -- "${HOME}" && pwd)
+fi
+
+if [ "$RESOLVED_DIR" = "/" ] || { [ -n "$RESOLVED_HOME" ] && [ "$RESOLVED_DIR" = "$RESOLVED_HOME" ]; }; then
+    echo "❌ مسار غير آمن بعد التحقق: $RESOLVED_DIR"
+    exit 1
+fi
+
+delete_or_preview() {
+    local target="$1"
+    if [ "$DRY_RUN" = true ]; then
+        echo "   [DRY-RUN] سيتم حذف: $target"
+    else
+        find "$target" -maxdepth 0 -type f -delete
+        echo "   حذف: $target"
+    fi
+}
 
 echo "======================================================"
-echo "🧹 تنظيف نقاط التفتيش في: $(pwd)"
-echo "📌 الوضع: $MODE | الاحتفاظ بـ: $KEEP"
+echo "🧹 تنظيف نقاط التفتيش في: $RESOLVED_DIR"
+echo "📌 الوضع: $MODE | الاحتفاظ بـ: $KEEP | معاينة فقط (dry-run): $DRY_RUN"
 echo "======================================================"
 
-TOTAL=$(ls -1 *.pt *.pth *.ckpt 2>/dev/null | wc -l)
+TOTAL=$(find "$RESOLVED_DIR" -maxdepth 1 -type f \( -name '*.pt' -o -name '*.pth' -o -name '*.ckpt' \) | wc -l)
 echo "📊 إجمالي الملفات: $TOTAL"
 
 if [ "$TOTAL" -le "$KEEP" ]; then
@@ -36,22 +88,22 @@ case "$MODE" in
     latest)
         echo ""
         echo "🗑️  حذف الأقدم مع الاحتفاظ بأحدث $KEEP ملفات..."
-        # احتفظ بأحدث N ملفات، احذف الباقي
-        ls -t *.pt *.pth *.ckpt 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r f; do
-            echo "   حذف: $f"
-            rm -f "$f"
-        done
+        find "$RESOLVED_DIR" -maxdepth 1 -type f \( -name '*.pt' -o -name '*.pth' -o -name '*.ckpt' \) -printf '%T@ %p\n' | \
+            sort -rn | tail -n +$((KEEP + 1)) | cut -d' ' -f2- | \
+            while IFS= read -r f; do
+                [ -n "$f" ] && delete_or_preview "$f"
+            done
         ;;
     best)
         echo ""
         echo "🗑️  حذف الأسوأ حسب الدقة (المفترض أن الاسم يحتوي على الرقم)..."
         # ملاحظة: هذا يفترض أن اسم الملف يحتوي على الدقة مثل model_acc_0.95.pt
-        ls -1 *.pt 2>/dev/null | \
-            awk -F'acc_|\.pt' '{print $2, $0}' | \
+        find "$RESOLVED_DIR" -maxdepth 1 -type f -name '*.pt' | \
+            awk -F'acc_|\\.pt' '{print $2, $0}' | \
             sort -rn | tail -n +$((KEEP + 1)) | \
-            awk '{$1=""; print $0}' | \
-            while read -r f; do
-                [ -n "$f" ] && rm -f "$f" && echo "   حذف: $f"
+            awk '{$1=""; sub(/^ /, ""); print $0}' | \
+            while IFS= read -r f; do
+                [ -n "$f" ] && delete_or_preview "$f"
             done
         ;;
     *)
@@ -61,6 +113,10 @@ case "$MODE" in
 esac
 
 echo ""
-echo "✅ اكتمل التنظيف."
+if [ "$DRY_RUN" = true ]; then
+    echo "✅ انتهت المعاينة (--dry-run). أضف --execute أو --force للتنفيذ الفعلي."
+else
+    echo "✅ اكتمل التنظيف."
+fi
 echo "📂 الملفات المتبقية:"
-ls -lh *.pt *.pth *.ckpt 2>/dev/null | awk '{print "   " $9 " (" $5 ")"}'
+find "$RESOLVED_DIR" -maxdepth 1 -type f \( -name '*.pt' -o -name '*.pth' -o -name '*.ckpt' \) -printf '   %f (%s bytes)\n' || true
